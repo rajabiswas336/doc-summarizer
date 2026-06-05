@@ -1,6 +1,6 @@
 # DocSummarizer 📄🤖
 
-> AI-powered document summarizer that connects to your Google Drive, parses PDFs/DOCXs/TXTs, and generates concise summaries using OpenAI GPT — served through a polished Flask web interface.
+> AI-powered document summarizer that connects to your Google Drive, parses PDFs/DOCXs/TXTs, and generates concise summaries using Google's Gemini API — served through a polished Flask web interface.
 
 ---
 
@@ -8,7 +8,7 @@
 
 - 🔗 **Google Drive OAuth2** — Secure read-only access to your Drive files with proper state validation
 - 📄 **Multi-format parsing** — PDF (PyMuPDF / pdfplumber), DOCX (python-docx), TXT, Google Docs
-- 🤖 **AI Summarization** — OpenAI GPT generates 5-10 sentence summaries per document
+- 🤖 **AI Summarization** — Google Gemini generates 5-10 sentence summaries per document
 - 🌐 **Web Interface** — Clean, styled HTML table with document links
 - ⬇️ **Export** — Download results as **CSV** or **PDF** report
 - 🔐 **Secure OAuth2 Flow** — Traditional OAuth2 implementation with session-based state management
@@ -19,7 +19,7 @@
 
 - Python 3.10+
 - A Google Cloud project with the **Google Drive API** enabled
-- An **OpenAI API key** (for GPT-based summarization)
+- A **Google Gemini API key** (for AI-powered summarization)
 - A modern web browser
 
 ---
@@ -69,14 +69,20 @@ pip install -r requirements.txt
 9. Click **Create** and download the JSON file
 10. Save it as **`credentials.json`** in the project root directory
 
-### 5. Configure environment variables
+### 5. Get your Google Gemini API key
+
+1. Go to [Google AI Studio](https://aistudio.google.com/app/apikey)
+2. Click **Create API Key** → **Create API key in new project**
+3. Copy your API key (it will start with `AIza...`)
+4. Keep it secure — treat it like a password
+
+### 6. Configure environment variables
 
 Create a `.env` file in the project root with your API keys:
 
 ```env
-OPENAI_API_KEY=sk-your-openai-api-key-here
+GEMINI_API_KEY=your-google-gemini-api-key-here
 FLASK_SECRET_KEY=your-random-secret-key-here
-OPENAI_MODEL=gpt-4o-mini
 ```
 
 **To generate a random Flask secret:**
@@ -85,11 +91,10 @@ python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 **Environment Variable Reference:**
-- `OPENAI_API_KEY` — Your OpenAI API key (required)
+- `GEMINI_API_KEY` — Your Google Gemini API key (required)
 - `FLASK_SECRET_KEY` — Random secret for Flask sessions (required)
-- `OPENAI_MODEL` — (Optional) OpenAI model to use. Defaults to `gpt-4o-mini`. Options: `gpt-3.5-turbo`, `gpt-4-turbo`, `gpt-4o`, etc.
 
-### 6. Run the application
+### 7. Run the application
 
 ```bash
 python app.py
@@ -141,8 +146,9 @@ doc-summarizer/
 - Make sure you've downloaded the OAuth2 credentials from Google Cloud Console
 - The file must be named exactly `credentials.json` and placed in the project root
 
-### "OPENAI_API_KEY not found"
-- Create a `.env` file in the project root with your API key
+### "GEMINI_API_KEY not found"
+- Get your Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+- Create a `.env` file in the project root with your Gemini API key
 - Restart the Flask app after adding the `.env` file
 
 ### Document parsing fails
@@ -163,7 +169,7 @@ doc-summarizer/
 | `python-dotenv` | Load environment variables from `.env` |
 | `google-auth-oauthlib` | Google OAuth2 authentication |
 | `google-api-python-client` | Google Drive API access |
-| `openai` | OpenAI GPT summarization |
+| `google-generativeai` | Google Gemini API summarization |
 | `PyMuPDF` | PDF text extraction |
 | `python-docx` | DOCX file parsing |
 | `pdfplumber` | Advanced PDF processing |
