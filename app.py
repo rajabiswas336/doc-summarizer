@@ -5,6 +5,7 @@ Document Summarizer – Flask App
 import os
 import io
 import csv
+import json
 import tempfile
 from datetime import datetime
 from dotenv import load_dotenv
@@ -22,14 +23,40 @@ from utils.pdf_export import generate_pdf_report
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-secret-change-in-prod")
-app.config['SESSION_COOKIE_SECURE'] = False  # Set to True in production with HTTPS
+
+# Detect production environment
+_IS_PRODUCTION = os.environ.get("RENDER", "") == "true" or os.environ.get("IS_PRODUCTION", "") == "true"
+
+app.config['SESSION_COOKIE_SECURE'] = _IS_PRODUCTION
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['PERMANENT_SESSION_LIFETIME'] = 600  # 10 minutes
 
 SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]
 CLIENT_SECRETS_FILE = "credentials.json"
-REDIRECT_URI = "http://localhost:5000/oauth2callback"
+
+# Dynamic redirect URI: reads from env var, falls back to localhost for dev
+REDIRECT_URI = os.environ.get("OAUTH_REDIRECT_URI", "http://localhost:5000/oauth2callback")
+
+
+def _ensure_credentials_file():
+    """Create credentials.json from env var if it doesn't exist on disk.
+    
+    This is needed for platforms like Render where you can't upload files,
+    so the OAuth client config is stored as an environment variable instead.
+    """
+    if os.path.exists(CLIENT_SECRETS_FILE):
+        return
+    creds_json = os.environ.get("GOOGLE_OAUTH_CREDENTIALS_JSON")
+    if creds_json:
+        with open(CLIENT_SECRETS_FILE, "w") as f:
+            f.write(creds_json)
+        print("[startup] Created credentials.json from environment variable.")
+    else:
+        print("[startup] WARNING: No credentials.json found and GOOGLE_OAUTH_CREDENTIALS_JSON not set.")
+
+
+_ensure_credentials_file()
 
 SUPPORTED_MIME = {
     "application/pdf": ".pdf",
